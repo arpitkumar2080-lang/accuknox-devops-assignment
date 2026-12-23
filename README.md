@@ -150,6 +150,24 @@ echo Q | openssl s_client -connect 127.0.0.1:9443 -servername wisecow.local 2>/d
 curl -ik --resolve wisecow.local:9443:127.0.0.1 [https://wisecow.local:9443](https://wisecow.local:9443)
 ```
 
+## 5. Proof of Execution
+
+### Wisecow Application Running
+![Wisecow App](screenshots/wisecow-app.png)
+
+### Kubernetes Deployment & Running Pods
+![Kubernetes Status](screenshots/k8s-status.png)
+
+### TLS / HTTPS Verification
+![TLS Certificate](screenshots/tls-cert.png)
+
+![HTTPS 200 Status](screenshots/tls-status.png)
+
+![HTTPS Wisecow Output](screenshots/tls-response.png)
+
+### GitHub Actions CI Pipeline
+![GitHub Actions](screenshots/github-actions.png)
+
 ---
 
 ## Upcoming
