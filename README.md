@@ -1,6 +1,9 @@
-# AccuKnox DevOps Trainee Assessment – Problem Statement 1 (Wisecow App)
+# AccuKnox DevOps Trainee Assessment (Problem Statement 1 & 2)
 
-This repository contains the complete containerization, Kubernetes deployment, CI/CD automation, and TLS/HTTPS configuration for the **Wisecow** web application.
+This repository contains complete solutions for both problem statements of the AccuKnox DevOps Trainee Assessment:
+
+- **Problem Statement 1 (`problem-statement-1/`):** Containerization, Kubernetes deployment, GitHub Actions CI/CD pipeline, and TLS/HTTPS configuration for the **Wisecow** application.
+- **Problem Statement 2 (`problem-statement-2/`):** Python automation scripts for System Health Monitoring and Application Health Checking.
 
 ## Repository Structure
 
@@ -8,16 +11,21 @@ This repository contains the complete containerization, Kubernetes deployment, C
 accuknox-devops-assignment/
 ├── .github/
 │   └── workflows/
-│       └── ci-cd.yml        # GitHub Actions CI pipeline for Docker build & push
-├── k8s/
-│   ├── deployment.yaml      # Kubernetes Deployment manifest (2 replicas)
-│   ├── service.yaml         # Kubernetes Service manifest (port 4499)
-│   └── ingress.yaml         # NGINX Ingress manifest with TLS termination
-├── .gitignore               # Ignores local TLS key and certificate files
-├── Dockerfile               # Docker build configuration for Wisecow
+│       └── ci-cd.yml              # GitHub Actions CI pipeline for Docker build & push
+├── problem-statement-1/
+│   ├── k8s/
+│   │   ├── deployment.yaml        # Kubernetes Deployment manifest (2 replicas)
+│   │   ├── service.yaml           # Kubernetes Service manifest (port 4499)
+│   │   └── ingress.yaml           # NGINX Ingress manifest with TLS termination
+│   ├── Dockerfile                 # Docker build configuration for Wisecow
+│   └── wisecow.sh                 # Wisecow application script
+├── problem-statement-2/
+│   ├── system_health.py           # System Health Monitoring script
+│   └── app_health_checker.py      # Application Health Checker script
+├── screenshots/                   # Execution proof screenshots
+├── .gitignore                     # Ignores local TLS keys/certs and .log files
 ├── LICENSE
-├── README.md
-└── wisecow.sh               # Wisecow application script
+└── README.md
 ```
 
 ## Prerequisites
@@ -26,18 +34,19 @@ accuknox-devops-assignment/
 - `kubectl` CLI
 - OpenSSL (for generating self-signed TLS certificates)
 - Docker Hub account (`arpitku202`)
+- Python 3 with `psutil` and `requests`
 
 ---
 
-## 1. Dockerization & Local Testing
+## 1. Dockerization & Local Testing (Problem Statement 1)
 
-The `Dockerfile` packages `wisecow.sh` along with its required dependencies (`cowsay`, `fortune`, `netcat`) and exposes port `4499`.
+The `Dockerfile` inside `problem-statement-1/` packages `wisecow.sh` along with its required dependencies (`cowsay`, `fortune`, `netcat`) and exposes port `4499`.
 
 ### Build and Run Locally
 
 ```bash
 # Build the Docker image
-docker build -t wisecow-app:v1 .
+docker build -t wisecow-app:v1 ./problem-statement-1
 
 # Run the container locally
 docker run -d -p 4499:4499 --name wisecow-test wisecow-app:v1
@@ -68,8 +77,8 @@ The application is deployed to a local Kubernetes cluster (Docker Desktop `kind`
 kubectl config use-context docker-desktop
 
 # Deploy the application and service
-kubectl apply -f k8s/deployment.yaml
-kubectl apply -f k8s/service.yaml
+kubectl apply -f problem-statement-1/k8s/deployment.yaml
+kubectl apply -f problem-statement-1/k8s/service.yaml
 ```
 
 ### Verify Resources
@@ -92,12 +101,12 @@ Open `http://localhost:4499` to verify the running Kubernetes service.
 
 ## 3. CI/CD Pipeline (GitHub Actions)
 
-The workflow file at `.github/workflows/ci-cd.yml` automates building and pushing the Docker image whenever changes are pushed to the `main` branch.
+The workflow file at `.github/workflows/ci-cd.yml` automates building and pushing the Docker image from `./problem-statement-1` whenever changes are pushed to the `main` branch.
 
 ### Workflow Highlights
 - **Trigger:** `push` to `main` branch.
-- **Steps:** Checks out code, sets up Docker Buildx, logs into Docker Hub using GitHub Repository Secrets (`DOCKER_USERNAME` and `DOCKER_PASSWORD`), and builds/pushes `arpitku202/wisecow-app:latest` along with the commit SHA tag.
-- **Note on Continuous Deployment (Challenge Goal):** Because the Kubernetes cluster runs locally on Docker Desktop, cloud-hosted GitHub Actions runners (`ubuntu-latest`) cannot reach the local cluster directly without a cloud cluster or a configured self-hosted runner. In a cloud Kubernetes setup (such as EKS/GKE/AKS) or with a self-hosted runner, a `kubectl apply -f k8s/` job can be chained directly after the image push step.
+- **Steps:** Checks out code, logs into Docker Hub using GitHub Repository Secrets (`DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`), and builds/pushes `arpitku202/wisecow-app:latest` along with the commit SHA tag using `context: ./problem-statement-1` and `file: ./problem-statement-1/Dockerfile`.
+- **Note on Continuous Deployment (Challenge Goal):** Because the Kubernetes cluster runs locally on Docker Desktop, cloud-hosted GitHub Actions runners (`ubuntu-latest`) cannot reach the local cluster directly without a cloud cluster or a configured self-hosted runner. In a cloud Kubernetes setup (such as EKS/GKE/AKS) or with a self-hosted runner, a `kubectl apply -f problem-statement-1/k8s/` job can be chained directly after the image push step.
 
 ---
 
@@ -128,7 +137,7 @@ Secure HTTPS access is implemented using the **NGINX Ingress Controller** and a 
 
 4. **Apply the Ingress Resource:**
    ```bash
-   kubectl apply -f k8s/ingress.yaml
+   kubectl apply -f problem-statement-1/k8s/ingress.yaml
    kubectl get ingress
    ```
 
@@ -150,7 +159,9 @@ echo Q | openssl s_client -connect 127.0.0.1:9443 -servername wisecow.local 2>/d
 curl -ik --resolve wisecow.local:9443:127.0.0.1 [https://wisecow.local:9443](https://wisecow.local:9443)
 ```
 
-## 5. Proof of Execution
+---
+
+## 5. Proof of Execution (Problem Statement 1)
 
 ### Wisecow Application Running
 ![Wisecow App](screenshots/wisecow-app.png)
@@ -199,3 +210,4 @@ python problem-statement-2/app_health_checker.py
 ### Execution Proof
 
 ![Problem Statement 2 Output](screenshots/ps2-scripts.png)
+![Problem Statement 2 Output 2](screenshots/ps2-scripts-2.png)
