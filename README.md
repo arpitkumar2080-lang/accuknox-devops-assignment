@@ -170,6 +170,32 @@ curl -ik --resolve wisecow.local:9443:127.0.0.1 [https://wisecow.local:9443](htt
 
 ---
 
-## Upcoming
+## 6. Problem Statement 2 – Automation Scripts
 
-- **Problem Statement 2:** Automation scripts (to be added under `scripts/`).
+Two Python automation scripts are implemented under the `problem-statement-2/` directory.
+
+### Prerequisites
+
+```bash
+pip install psutil requests
+```
+
+### 1. System Health Monitoring Script (`problem-statement-2/system_health.py`)
+
+Monitors CPU usage, memory usage, disk space, and total running processes. Logs alerts to both the console and `system_health.log` whenever any metric crosses the 80% threshold.
+
+```bash
+python problem-statement-2/system_health.py
+```
+
+### 2. Application Health Checker (`problem-statement-2/app_health_checker.py`)
+
+Checks HTTP/HTTPS endpoints and reports whether each application is **UP** (HTTP 2xx/3xx) or **DOWN** (HTTP 4xx/5xx or unreachable). Logs results to both the console and `app_health.log`.
+
+```bash
+python problem-statement-2/app_health_checker.py
+```
+
+### Execution Proof
+
+![Problem Statement 2 Output](screenshots/ps2-scripts.png)
