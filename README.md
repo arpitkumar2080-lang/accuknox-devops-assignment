@@ -210,4 +210,4 @@ python problem-statement-2/app_health_checker.py
 ### Execution Proof
 
 ![Problem Statement 2 Output](screenshots/ps2-scripts.png)
-![Problem Statement 2 Output 2](screenshots/ps2-scripts-2.png)
+![Problem Statement 2 Output](screenshots/ps2-scripts-2.png)
